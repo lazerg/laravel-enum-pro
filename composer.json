@@ -1,14 +1,18 @@
 {
     "name": "lazerg/laravel-enum-pro",
-    "description": "A powerful PHP enum extension with collection support, random selection, and magic static calls",
+    "description": "Labels, translations, lookups, comparisons, options and magic calls for native PHP enums in Laravel",
     "type": "library",
     "license": "MIT",
     "keywords": [
         "laravel",
         "enum",
+        "enums",
         "php",
-        "collection",
-        "helper"
+        "labels",
+        "translations",
+        "options",
+        "select",
+        "collection"
     ],
     "homepage": "https://github.com/lazerg/laravel-enum-pro",
     "authors": [

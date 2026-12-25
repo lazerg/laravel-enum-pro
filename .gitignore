@@ -8,3 +8,6 @@ composer.lock
 /tools/phpbench/vendor/
 /tools/phpbench/composer.lock
 /.phpbench/
+
+CLAUDE.local.md
+/.claude/settings.local.json
