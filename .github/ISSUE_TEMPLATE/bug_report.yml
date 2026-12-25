@@ -1,0 +1,45 @@
+name: Bug report
+description: A method returns the wrong result or throws when it should not.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. A minimal enum and the failing call get the fastest fix.
+  - type: input
+    id: package-version
+    attributes:
+      label: Package version
+      description: Run `composer show lazerg/laravel-enum-pro`.
+      placeholder: 13.0.0
+    validations:
+      required: true
+  - type: input
+    id: laravel-version
+    attributes:
+      label: Laravel version
+      placeholder: 13.2.0
+    validations:
+      required: true
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP version
+      placeholder: 8.4.6
+    validations:
+      required: true
+  - type: textarea
+    id: enum
+    attributes:
+      label: Enum
+      description: The enum that shows the problem, trimmed to the cases that matter.
+      render: php
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Failing code
+      description: The call, what you expected, and what you got (with the full exception message).
+      render: php
+    validations:
+      required: true
