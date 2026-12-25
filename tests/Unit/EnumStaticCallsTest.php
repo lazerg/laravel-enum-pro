@@ -1,6 +1,9 @@
 <?php
 
-use Tests\DifficultyEnum;
+declare(strict_types=1);
+
+use Lazerg\LaravelEnumPro\Exceptions\UndefinedCaseException;
+use Tests\Fixtures\DifficultyEnum;
 
 it('can get enum value using static method call with case name', function () {
     expect(DifficultyEnum::VERY_EASY())->toBe(1)
@@ -11,7 +14,7 @@ it('can get enum value using static method call with case name', function () {
 it('throws exception when calling non-existent case as static method', function () {
     DifficultyEnum::NON_EXISTENT();
 })->throws(
-    \Lazerg\LaravelEnumPro\Exceptions\UndefinedCaseException::class,
+    UndefinedCaseException::class,
     'Case with name NON_EXISTENT does not exist'
 );
 

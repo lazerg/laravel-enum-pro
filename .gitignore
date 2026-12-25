@@ -4,3 +4,7 @@ composer.lock
 
 .phpunit.result.cache
 .phpunit.cache/
+
+/tools/phpbench/vendor/
+/tools/phpbench/composer.lock
+/.phpbench/

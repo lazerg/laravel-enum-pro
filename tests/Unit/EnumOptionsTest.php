@@ -1,10 +1,13 @@
 <?php
 
-use Tests\DifficultyEnum;
+declare(strict_types=1);
+
+use Illuminate\Support\Collection;
+use Tests\Fixtures\DifficultyEnum;
 
 it('can get all enum options as a collection', function () {
     expect(DifficultyEnum::options())
-        ->toBeInstanceOf(\Illuminate\Support\Collection::class);
+        ->toBeInstanceOf(Collection::class);
 });
 
 it('can get all enum options as key-value array with formatted labels', function () {
@@ -29,7 +32,7 @@ it('can get multiple option labels by their values', function () {
 
 it('can get all enum selections as a collection for form inputs', function () {
     expect(DifficultyEnum::selections())
-        ->toBeInstanceOf(\Illuminate\Support\Collection::class);
+        ->toBeInstanceOf(Collection::class);
 });
 
 it('can get all enum selections as array with value and display keys', function () {

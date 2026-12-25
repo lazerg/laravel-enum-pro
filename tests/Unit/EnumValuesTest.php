@@ -1,10 +1,13 @@
 <?php
 
-use Tests\DifficultyEnum;
+declare(strict_types=1);
+
+use Illuminate\Support\Collection;
+use Tests\Fixtures\DifficultyEnum;
 
 it('can get all enum values as a collection', function () {
     expect(DifficultyEnum::values())
-        ->toBeInstanceOf(\Illuminate\Support\Collection::class);
+        ->toBeInstanceOf(Collection::class);
 });
 
 it('can get all enum values as an array', function () {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Lazerg\LaravelEnumPro;
 
 /**
@@ -24,9 +26,9 @@ namespace Lazerg\LaravelEnumPro;
  */
 trait EnumPro
 {
-    use EnumValues,
-        EnumNames,
-        EnumRandom,
+    use EnumNames,
         EnumOptions,
-        EnumStaticCalls;
+        EnumRandom,
+        EnumStaticCalls,
+        EnumValues;
 }

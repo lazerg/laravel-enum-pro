@@ -1,10 +1,14 @@
 <?php
 
-use Tests\DifficultyEnum;
+declare(strict_types=1);
+
+use Illuminate\Support\Collection;
+use Lazerg\LaravelEnumPro\Exceptions\TooManyRandomValuesException;
+use Tests\Fixtures\DifficultyEnum;
 
 it('can get random enum values as a collection', function () {
     expect(DifficultyEnum::random())
-        ->toBeInstanceOf(\Illuminate\Support\Collection::class);
+        ->toBeInstanceOf(Collection::class);
 });
 
 it('can get a specific count of random enum values', function () {
@@ -25,4 +29,4 @@ it('can get random enum values as an array', function () {
 
 it('throws exception when requesting more random values than available', function () {
     DifficultyEnum::random(10);
-})->throws(\Lazerg\LaravelEnumPro\Exceptions\TooManyRandomValuesException::class);
+})->throws(TooManyRandomValuesException::class);

@@ -1,0 +1,6 @@
+# Traits are analysed through the classes that use them, so the test fixtures are included.
+parameters:
+    level: 3
+    paths:
+        - src
+        - tests/Fixtures
