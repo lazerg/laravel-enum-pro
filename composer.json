@@ -42,6 +42,13 @@
             "Lazerg\\LaravelEnumPro\\Benchmarks\\": "benchmarks/"
         }
     },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Lazerg\\LaravelEnumPro\\EnumProServiceProvider"
+            ]
+        }
+    },
     "config": {
         "allow-plugins": {
             "pestphp/pest-plugin": true
