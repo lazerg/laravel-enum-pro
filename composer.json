@@ -60,7 +60,7 @@
     },
     "scripts-descriptions": {
         "test": "Run the Pest suite",
-        "analyse": "Run PHPStan",
+        "analyse": "Run PHPStan at max level",
         "format": "Fix code style with Laravel Pint",
         "bench": "Benchmark every public method with PHPBench"
     }

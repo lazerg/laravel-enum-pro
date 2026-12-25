@@ -5,29 +5,32 @@ declare(strict_types=1);
 namespace Lazerg\LaravelEnumPro;
 
 use Illuminate\Support\Collection;
+use Lazerg\LaravelEnumPro\Support\EnumIndex;
 
+/**
+ * Lists case values and finds a case value by its name.
+ *
+ * Pure enums have no values, so their case names stand in for them.
+ */
 trait EnumValues
 {
     /**
-     * Get all enum case values as an array.
+     * Returns the case values in declaration order.
      *
-     * @return array<int, int|string>
+     * @return list<int|string>
      *
-     * @example DifficultyEnum::valuesToArray()
-     *          // [1, 2, 3, 4, 5]
+     * @example DifficultyEnum::valuesToArray() // [1, 2, 3, 4, 5]
      */
     public static function valuesToArray(): array
     {
-        return array_column(self::cases(), 'value') ?: array_column(self::cases(), 'name');
+        return EnumIndex::of(self::class)->values;
     }
 
     /**
-     * Get all enum case values as a string.
+     * Joins the case values into one string.
      *
-     * @example DifficultyEnum::valuesToString()
-     *          // '1,2,3,4,5'
-     * @example DifficultyEnum::valuesToString(' | ')
-     *          // '1 | 2 | 3 | 4 | 5'
+     * @example DifficultyEnum::valuesToString() // '1,2,3,4,5'
+     * @example DifficultyEnum::valuesToString(' | ') // '1 | 2 | 3 | 4 | 5'
      */
     public static function valuesToString(string $separator = ','): string
     {
@@ -35,34 +38,31 @@ trait EnumValues
     }
 
     /**
-     * Get all enum case values as a Collection.
+     * Returns the case values as a Collection.
      *
      * @return Collection<int, int|string>
      *
-     * @example DifficultyEnum::values()
-     *          // Collection([1, 2, 3, 4, 5])
+     * @example DifficultyEnum::values() // Collection([1, 2, 3, 4, 5])
      */
     public static function values(): Collection
     {
-        return collect(self::valuesToArray());
+        return new Collection(self::valuesToArray());
     }
 
     /**
-     * Get the enum case value by its name (case-insensitive, spaces become underscores).
+     * Returns the value of the case with the given name, or null when no case has it.
      *
-     * @example DifficultyEnum::valueOf('Very Strong')
-     *          // 5
-     * @example DifficultyEnum::valueOf('invalid')
-     *          // null
-     * @example DifficultyEnum::valueOf('VERY_EASY')
-     *          // 1
-     * @example DifficultyEnum::valueOf('medium')
-     *          // 3
+     * The name is matched ignoring case, spaces, dashes and underscores, so a label or a
+     * slug works too.
+     *
+     * @example DifficultyEnum::valueOf('VERY_STRONG') // 5
+     * @example DifficultyEnum::valueOf('very strong') // 5
+     * @example DifficultyEnum::valueOf('invalid') // null
      */
-    public static function valueOf(string $name): null|int|string
+    public static function valueOf(string $name): int|string|null
     {
-        $name = strtoupper(str_replace(' ', '_', $name));
+        $case = EnumIndex::of(self::class)->findLoose($name);
 
-        return array_column(self::cases(), 'value', 'name')[$name] ?? null;
+        return $case === null ? null : EnumIndex::valueOf($case);
     }
 }

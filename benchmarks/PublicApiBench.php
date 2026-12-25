@@ -136,6 +136,11 @@ final class PublicApiBench
         return $this->enum::randomFirst();
     }
 
+    public function benchLabel(): string
+    {
+        return $this->case->label();
+    }
+
     /** Calls Enum::CASE() through __callStatic. */
     public function benchCallStatic(): int|string
     {

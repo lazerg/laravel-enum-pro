@@ -4,12 +4,23 @@ declare(strict_types=1);
 
 namespace Lazerg\LaravelEnumPro\Exceptions;
 
-use Exception;
+use BadMethodCallException;
+use UnitEnum;
 
-class UndefinedCaseException extends Exception
+/**
+ * Thrown by Enum::CASE() when the enum has no case with that name.
+ */
+class UndefinedCaseException extends BadMethodCallException implements EnumProException
 {
-    public function __construct(string $name)
+    /**
+     * @param  class-string<UnitEnum>|null  $enum
+     */
+    public function __construct(string $name, ?string $enum = null)
     {
-        parent::__construct("Case with name $name does not exist");
+        parent::__construct(
+            $enum === null
+                ? "Case with name {$name} does not exist"
+                : "Case with name {$name} does not exist in {$enum}",
+        );
     }
 }

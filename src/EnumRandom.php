@@ -6,55 +6,76 @@ namespace Lazerg\LaravelEnumPro;
 
 use Illuminate\Support\Collection;
 use Lazerg\LaravelEnumPro\Exceptions\TooManyRandomValuesException;
+use Lazerg\LaravelEnumPro\Support\EnumIndex;
 
+/**
+ * Picks random case values, for factories, seeders and tests.
+ *
+ * It picks from valuesToArray() when the enum has it, so an enum that redefines that method
+ * changes the pool, and from the cached values otherwise.
+ */
 trait EnumRandom
 {
     /**
-     * Get random enum values as an array.
+     * Returns the given number of distinct random values, in declaration order like Laravel's
+     * Arr::random(). A count below one returns an empty array.
      *
-     * @return array<int, int|string>
+     * @return list<int|string>
      *
-     * @throws TooManyRandomValuesException When requesting more values than available
+     * @throws TooManyRandomValuesException
      *
-     * @example DifficultyEnum::randomArray(2)
-     *          // [3, 1] (random)
+     * @example DifficultyEnum::randomArray(2) // [1, 3]
      */
     public static function randomArray(int $count = 1): array
     {
-        $values = self::valuesToArray();
+        $values = EnumIndex::of(self::class)->pool();
 
         if ($count > count($values)) {
             throw new TooManyRandomValuesException($count, count($values));
         }
 
-        $keys = array_rand($values, $count);
+        if ($count < 1) {
+            return [];
+        }
 
-        return array_map(fn ($key) => $values[$key], (array) $keys);
+        $picked = [];
+
+        foreach ((array) array_rand($values, $count) as $key) {
+            $picked[] = $values[$key];
+        }
+
+        return $picked;
     }
 
     /**
-     * Get a single random enum value.
+     * Returns one random value.
      *
-     * @example DifficultyEnum::randomFirst()
-     *          // 4 (random)
+     * @throws TooManyRandomValuesException
+     *
+     * @example DifficultyEnum::randomFirst() // 4
      */
     public static function randomFirst(): int|string
     {
-        return self::randomArray()[0];
+        $values = EnumIndex::of(self::class)->pool();
+
+        if ($values === []) {
+            throw new TooManyRandomValuesException(1, 0);
+        }
+
+        return $values[array_rand($values)];
     }
 
     /**
-     * Get random enum values as a Collection.
+     * Returns the given number of distinct random values as a Collection.
      *
      * @return Collection<int, int|string>
      *
-     * @throws TooManyRandomValuesException When requesting more values than available
+     * @throws TooManyRandomValuesException
      *
-     * @example DifficultyEnum::random(3)
-     *          // Collection([2, 5, 1]) (random)
+     * @example DifficultyEnum::random(3) // Collection([1, 2, 5])
      */
     public static function random(int $count = 1): Collection
     {
-        return collect(self::randomArray($count));
+        return new Collection(self::randomArray($count));
     }
 }
