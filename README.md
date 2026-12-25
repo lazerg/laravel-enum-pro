@@ -255,7 +255,31 @@ helper (`RANDOM`, `VALUES`, `OPTIONS`, `LABEL`, `IS`...) cannot be called this w
 ## IDE and PHPStan support
 
 `Enum::CASE()` calls go through `__callStatic`, which PhpStorm, PHPStan and Psalm cannot see.
-Let the package write `@method` tags into your enums:
+The package can describe them in two ways, pick one.
+
+**A helper file**, leaving your enums untouched:
+
+```bash
+php artisan enum:ide-helper                    # scans app/, writes _ide_helper_enums.php
+php artisan enum:ide-helper --path=src/Enums   # or any folders
+php artisan enum:ide-helper --filename=.ide/enums.php
+```
+
+```php
+namespace App\Enums {
+    /**
+     * @method static int VERY_EASY()
+     * @method static int EASY()
+     */
+    enum DifficultyEnum: int {}
+}
+```
+
+PhpStorm picks the file up on its own. For PHPStan, list it under `stubFiles` in `phpstan.neon`.
+Add the file to `.gitignore` and run the command again after changing cases. It starts with an
+`exit` guard, so it stops before declaring anything if something ever includes it.
+
+**Tags in the enums themselves**, which every tool reads without setup:
 
 ```bash
 php artisan enum:annotate                  # scans app/

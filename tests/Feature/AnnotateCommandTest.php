@@ -5,25 +5,6 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Artisan;
 
 /**
- * Writes an enum into a fresh folder, loads it, and returns the folder and the file.
- *
- * @return array{0: string, 1: string}
- */
-function writeEnum(string $declaration): array
-{
-    $folder = sys_get_temp_dir().'/enum-annotate-'.bin2hex(random_bytes(6));
-    $namespace = 'AnnotateFixtures\\N'.bin2hex(random_bytes(6));
-    mkdir($folder);
-
-    $file = $folder.'/Status.php';
-    file_put_contents($file, "<?php\n\nnamespace {$namespace};\n\nuse Lazerg\\LaravelEnumPro\\EnumPro;\n\n{$declaration}\n");
-
-    require $file;
-
-    return [$folder, $file];
-}
-
-/**
  * Runs enum:annotate on one folder and returns its exit code and output.
  *
  * @return array{0: int, 1: string}
@@ -203,20 +184,6 @@ it('can check for outdated docblocks without writing, failing until they are ann
 
     expect(annotate($folder, check: true)[0])->toBe(0);
 });
-
-/**
- * Writes a whole PHP file into a fresh folder without loading it, and returns both paths.
- *
- * @return array{0: string, 1: string}
- */
-function writeSource(string $source, string $name = 'Status.php'): array
-{
-    $folder = sys_get_temp_dir().'/enum-annotate-'.bin2hex(random_bytes(6));
-    mkdir($folder);
-    file_put_contents($folder.'/'.$name, $source);
-
-    return [$folder, $folder.'/'.$name];
-}
 
 it('can settle on case names with non-ASCII letters', function () {
     [$folder, $file] = writeEnum(<<<'PHP'

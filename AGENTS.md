@@ -35,9 +35,12 @@ src/
 ├── EnumRandom.php               random(), randomArray(), randomFirst()
 ├── EnumStaticCalls.php          Enum::CASE() and $case()
 ├── EnumValues.php               values(), valuesToArray(), valuesToString(), valueOf()
-├── EnumProServiceProvider.php   registers enum:annotate, auto-discovered
+├── EnumProServiceProvider.php   registers both commands, auto-discovered
 ├── Attributes/Label.php         #[Label('...')] on a case
-├── Console/AnnotateCommand.php  php artisan enum:annotate
+├── Console/
+│   ├── AnnotateCommand.php      php artisan enum:annotate, tags inside the enums
+│   ├── IdeHelperCommand.php     php artisan enum:ide-helper, a separate stub file
+│   └── EnumScanner.php          finds the enums and builds the tags for both
 ├── Exceptions/                  all implement EnumProException
 └── Support/                     internal, never used by apps
     ├── EnumIndex.php            per-enum lookup tables, built once

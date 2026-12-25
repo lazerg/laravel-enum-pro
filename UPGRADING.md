@@ -49,4 +49,4 @@ App\Enums\Status". Code that compares the old message exactly needs updating.
 ### Service provider
 
 Laravel now discovers `Lazerg\LaravelEnumPro\EnumProServiceProvider`, which only registers the
-`enum:annotate` command when running in the console.
+`enum:annotate` and `enum:ide-helper` commands when running in the console.

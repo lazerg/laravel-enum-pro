@@ -15,8 +15,10 @@ See [UPGRADING.md](UPGRADING.md) for the behaviour changes.
 - `fromName()`, `tryFromName()`, `hasName()`, `hasValue()` and `coerce()` in the new
   `EnumLookups` trait.
 - `is()`, `isNot()`, `isIn()` and `isNotIn()` in the new `EnumComparisons` trait.
-- `php artisan enum:annotate` writes `@method` tags for `Enum::CASE()` calls into enum
-  docblocks for PhpStorm, PHPStan and Psalm, with `--check` for CI (#14).
+- `php artisan enum:ide-helper` writes `_ide_helper_enums.php`, stubs that tell PhpStorm and
+  PHPStan about `Enum::CASE()` calls without touching the enums (#14).
+- `php artisan enum:annotate` writes the same `@method` tags into enum docblocks instead, with
+  `--check` for CI.
 - `EnumProException`, implemented by every exception, and `UnknownCaseNameException` for
   `fromName()`.
 - PHP 8.6 support, tested on every PHP 8.1 to 8.6 and Laravel 9 to 13 pair, with the newest

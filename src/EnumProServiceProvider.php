@@ -6,16 +6,18 @@ namespace Lazerg\LaravelEnumPro;
 
 use Illuminate\Support\ServiceProvider;
 use Lazerg\LaravelEnumPro\Console\AnnotateCommand;
+use Lazerg\LaravelEnumPro\Console\IdeHelperCommand;
 
 /**
- * Registers the enum:annotate command. Laravel discovers it through composer.json.
+ * Registers the enum:annotate and enum:ide-helper commands. Laravel discovers it through
+ * composer.json.
  */
 class EnumProServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([AnnotateCommand::class]);
+            $this->commands([AnnotateCommand::class, IdeHelperCommand::class]);
         }
     }
 }

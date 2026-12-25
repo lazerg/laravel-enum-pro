@@ -19,7 +19,8 @@ It works for int-backed, string-backed and pure enums. Pure enums use case names
   Check with `Enum::hasName()` and `Enum::hasValue()`.
 - Compare with `$case->is($caseOrValue)`, `isNot()`, `isIn([...])` and `isNotIn([...])`.
 - `Enum::CASE()` returns the case value. After adding or renaming cases, run
-  `php artisan enum:annotate` so the IDE and PHPStan know these calls.
+  `php artisan enum:annotate` (tags in the enums) or `php artisan enum:ide-helper` (a separate
+  `_ide_helper_enums.php`), whichever the project uses, so the IDE and PHPStan know these calls.
 - A case named like a helper method (`RANDOM`, `VALUES`, `NAMES`, `OPTIONS`, `LABEL`, `IS`)
   cannot be called as `Enum::CASE()`. Use `Enum::CASE->value` for it.
 
