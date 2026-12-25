@@ -1,0 +1,9 @@
+# Traits are analysed through the classes that use them, so the test fixtures are included.
+# EmptyEnum is left out: with no cases, every loop over cases() is flagged as empty.
+parameters:
+    level: max
+    paths:
+        - src
+        - tests/Fixtures
+    excludePaths:
+        - tests/Fixtures/EmptyEnum.php

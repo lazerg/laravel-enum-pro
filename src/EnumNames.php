@@ -1,35 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Lazerg\LaravelEnumPro;
 
 use Illuminate\Support\Collection;
+use Lazerg\LaravelEnumPro\Support\EnumIndex;
 
+/**
+ * Lists case names and finds a case name by its value.
+ */
 trait EnumNames
 {
     /**
-     * Get all enum case names as an array.
+     * Returns the case names in declaration order.
      *
-     * @return array<int, string>
-     * @example DifficultyEnum::namesToArray()
-     *          // ['VERY_EASY', 'EASY', 'MEDIUM', 'STRONG', 'VERY_STRONG']
+     * @return list<string>
      *
+     * @example DifficultyEnum::namesToArray() // ['VERY_EASY', 'EASY', 'MEDIUM', ...]
      */
     public static function namesToArray(): array
     {
-        return array_column(self::cases(), 'name');
+        return EnumIndex::of(self::class)->names;
     }
 
     /**
-     * Get all enum case names as a string.
+     * Joins the case names into one string.
      *
-     * @param string $separator
-     * @return string
-     * @example DifficultyEnum::namesToString()
-     *          // 'VERY_EASY, EASY, MEDIUM, STRONG, VERY_STRONG'
-     *
-     * @example DifficultyEnum::namesToString(' | ')
-     *          // 'VERY_EASY | EASY | MEDIUM | STRONG | VERY_STRONG'
-     *
+     * @example DifficultyEnum::namesToString() // 'VERY_EASY, EASY, MEDIUM, STRONG, VERY_STRONG'
+     * @example DifficultyEnum::namesToString(' | ') // 'VERY_EASY | EASY | MEDIUM | ...'
      */
     public static function namesToString(string $separator = ', '): string
     {
@@ -37,32 +36,27 @@ trait EnumNames
     }
 
     /**
-     * Get all enum case names as a Collection.
+     * Returns the case names as a Collection.
      *
      * @return Collection<int, string>
-     * @example DifficultyEnum::names()
-     *          // Collection(['VERY_EASY', 'EASY', 'MEDIUM', 'STRONG', 'VERY_STRONG'])
      *
+     * @example DifficultyEnum::names() // Collection(['VERY_EASY', 'EASY', 'MEDIUM', ...])
      */
     public static function names(): Collection
     {
-        return collect(self::namesToArray());
+        return new Collection(self::namesToArray());
     }
 
     /**
-     * Get the enum case name by its value.
+     * Returns the name of the case with the given value, or null when no case has it.
      *
-     * @param mixed $value
-     * @return string|null
-     * @example DifficultyEnum::nameOf(3)
-     *          // 'MEDIUM'
+     * A numeric string finds an int value, the way array keys do. Pure enums match by name.
      *
-     * @example DifficultyEnum::nameOf(99)
-     *          // null
-     *
+     * @example DifficultyEnum::nameOf(3) // 'MEDIUM'
+     * @example DifficultyEnum::nameOf(99) // null
      */
     public static function nameOf(mixed $value): ?string
     {
-        return array_column(self::cases(), 'name', 'value')[$value] ?? null;
+        return EnumIndex::of(self::class)->find($value)?->name;
     }
 }

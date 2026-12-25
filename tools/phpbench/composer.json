@@ -1,0 +1,12 @@
+{
+    "name": "lazerg/laravel-enum-pro-tools-phpbench",
+    "description": "PHPBench, installed apart from the package so it never constrains the test dependency matrix.",
+    "license": "MIT",
+    "require": {
+        "php": "^8.1",
+        "phpbench/phpbench": "^1.2"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

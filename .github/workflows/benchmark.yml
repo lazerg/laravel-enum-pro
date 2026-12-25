@@ -1,0 +1,105 @@
+# Measures the public API on every pull request that touches code: the base branch first
+# (before), then the pull request (after), with the same benchmark code on both sides.
+# The table lands in each job's summary. Temporary experiments in benchmarks/Experiments
+# run too, while they exist.
+
+name: benchmark
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'benchmarks/**'
+      - 'composer.json'
+      - 'phpbench.json'
+      - 'tools/phpbench/**'
+      - '.github/workflows/benchmark.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A running benchmark always finishes. A newer push waits, and only the newest one stays queued.
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: false
+
+# Every Laravel 9 to 11 release and every Carbon 2 release has a security advisory, so Composer
+# refuses them by default. PHP 8.1 can only install Laravel 9 and 10, so allow them here.
+env:
+  COMPOSER_NO_SECURITY_BLOCKING: 1
+
+jobs:
+  benchmark:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
+
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v7
+        with:
+          path: after
+
+      - name: Check out the base branch
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: before
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - name: Install dependencies
+        run: |
+          composer update --no-dev --no-interaction --no-progress --prefer-dist --working-dir=after
+          composer update --no-interaction --no-progress --prefer-dist --working-dir=after/tools/phpbench
+
+      - name: Install base branch dependencies
+        if: github.event_name == 'pull_request'
+        run: composer update --no-dev --no-interaction --no-progress --prefer-dist --working-dir=before
+
+      # The base branch may lack methods that newer subjects call, so its errors are not fatal.
+      - name: Benchmark the base branch
+        if: github.event_name == 'pull_request'
+        working-directory: after
+        env:
+          LEP_AUTOLOAD: ${{ github.workspace }}/before/vendor/autoload.php
+        run: tools/phpbench/vendor/bin/phpbench run --group=api --progress=none --dump-file=../before.xml || true
+
+      - name: Benchmark the pull request
+        working-directory: after
+        run: tools/phpbench/vendor/bin/phpbench run --group=api --progress=none --dump-file=../after.xml
+
+      - name: Run experiments
+        if: hashFiles('after/benchmarks/Experiments/*Bench.php') != ''
+        working-directory: after
+        run: tools/phpbench/vendor/bin/phpbench run --group=experiments --progress=none --dump-file=../experiments.xml
+
+      - name: Write the job summary
+        run: |
+          {
+            echo "### Public API on PHP ${{ matrix.php }}"
+            php after/benchmarks/report.php after.xml before.xml
+            if [ -f experiments.xml ]; then
+              echo
+              echo "### Experiments on PHP ${{ matrix.php }}"
+              php after/benchmarks/report.php experiments.xml
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload raw results
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-php-${{ matrix.php }}
+          path: '*.xml'
+          if-no-files-found: ignore

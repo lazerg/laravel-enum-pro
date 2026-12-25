@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a new helper or a change to an existing one.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what is awkward today?
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Proposed API
+      description: |
+        Show the call and its result. New methods share the enum's method table, so a method
+        named like a case (for example `in()` and a case `IN`) breaks `Enum::IN()` calls.
+      render: php
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Laravel built-ins, other packages, or the code you write today instead.
