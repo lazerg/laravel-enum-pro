@@ -11,20 +11,22 @@ use Lazerg\LaravelEnumPro\Support\EnumIndex;
  * Builds value and label pairs for selects, radio groups and API resources.
  *
  * Labels come from label(), so an enum that defines its own label() changes them everywhere.
- * Otherwise they are cached per enum.
+ * Otherwise they are cached per enum and locale.
  */
 trait EnumOptions
 {
     /**
-     * Returns the label of this case, a headline made from its name.
+     * Returns the label of this case, in the given locale or the app's current one.
      *
-     * Define label() in the enum to replace it, every option method then uses yours.
+     * The label is the enums.{Enum}.{CASE} translation when the app has one, otherwise the
+     * #[Label] text or a headline of the name. Define label() in the enum to replace all that.
      *
      * @example DifficultyEnum::VERY_EASY->label() // 'Very Easy'
+     * @example DifficultyEnum::VERY_EASY->label('uz') // 'Juda oson', from lang/uz/enums.php
      */
-    public function label(): string
+    public function label(?string $locale = null): string
     {
-        return EnumIndex::of(self::class)->label($this);
+        return EnumIndex::of(self::class)->label($this, $locale);
     }
 
     /**

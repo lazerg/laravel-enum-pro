@@ -58,3 +58,4 @@ Measured on GitHub's `ubuntu-latest` runners, PHP 8.1 to 8.5, December 2026. Tim
 | Find by name with `constant()` or a cached map? | `constant()` 0.25–0.28×, and it also returns plain class constants | Cached map |
 | One random value from a value list or from `cases()`? | `array_rand(cases())` 0.27–0.34× | Pick from the cached values |
 | Labels with `Str::headline()`? | 20–30× slower than `ucwords()`, and `VERY_EASY` becomes "V E R Y E A S Y" | Own headline formatter, cached per enum |
+| Read `#[Label]` attributes with reflection on every call? | 1.3–1.4× the cost of building labels | Reflect once per enum and cache |

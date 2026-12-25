@@ -141,6 +141,41 @@ final class PublicApiBench
         return $this->case->label();
     }
 
+    public function benchFromName(): UnitEnum
+    {
+        return $this->enum::fromName($this->case->name);
+    }
+
+    public function benchTryFromName(): ?UnitEnum
+    {
+        return $this->enum::tryFromName($this->case->name);
+    }
+
+    public function benchHasName(): bool
+    {
+        return $this->enum::hasName($this->case->name);
+    }
+
+    public function benchHasValue(): bool
+    {
+        return $this->enum::hasValue($this->case->value);
+    }
+
+    public function benchCoerce(): ?UnitEnum
+    {
+        return $this->enum::coerce((string) $this->case->value);
+    }
+
+    public function benchIs(): bool
+    {
+        return $this->case->is($this->case->value);
+    }
+
+    public function benchIsIn(): bool
+    {
+        return $this->case->isIn([$this->enum::cases()[0], $this->case->value]);
+    }
+
     /** Calls Enum::CASE() through __callStatic. */
     public function benchCallStatic(): int|string
     {

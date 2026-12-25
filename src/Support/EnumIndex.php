@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Lazerg\LaravelEnumPro\Support;
 
 use BackedEnum;
+use Illuminate\Contracts\Translation\Translator as TranslatorContract;
+use Illuminate\Translation\Translator as LaravelTranslator;
+use Lazerg\LaravelEnumPro\Attributes\Label;
+use ReflectionEnumUnitCase;
 use ReflectionMethod;
+use ReflectionProperty;
 use UnitEnum;
 
 /**
@@ -29,14 +34,20 @@ final class EnumIndex
     /** @var array<string, bool> Whether each method still comes from this package. */
     private array $packageMethods = [];
 
-    /** @var array<string, string>|null Label of each case name. */
-    private ?array $labels = null;
+    /** @var array<string, string>|null Label of each case name before translation. */
+    private ?array $sourceLabels = null;
 
-    /** @var array<int|string, string>|null */
-    private ?array $options = null;
+    /** The translator the label caches were built with, null outside a Laravel app. */
+    private ?TranslatorContract $translator = null;
 
-    /** @var list<array{value: int|string, display: string}>|null */
-    private ?array $selections = null;
+    /** @var array<string, array<string, string>> Labels by locale, then case name. */
+    private array $labels = [];
+
+    /** @var array<string, array<int|string, string>> Value to label maps by locale. */
+    private array $options = [];
+
+    /** @var array<string, list<array{value: int|string, display: string}>> */
+    private array $selections = [];
 
     /**
      * @param  class-string<TEnum>  $enum
@@ -154,31 +165,41 @@ final class EnumIndex
     }
 
     /**
-     * Returns the default label of a case, a headline made from its name.
+     * Returns the default label of a case in the given or current locale.
+     *
+     * It is the translation of enums.{Enum}.{CASE} when the app has one, otherwise the
+     * #[Label] text or a headline of the name, passed through the translator for JSON files.
      */
-    public function label(UnitEnum $case): string
+    public function label(UnitEnum $case, ?string $locale = null): string
     {
-        return $this->labels()[$case->name];
+        $locale = $this->locale($locale);
+
+        return ($this->labels[$locale] ??= $this->translate($locale))[$case->name];
     }
 
     /**
-     * Returns the value to default label map, built once.
+     * Returns the value to default label map in the given or current locale.
      *
      * @return array<int|string, string>
      */
-    public function options(): array
+    public function options(?string $locale = null): array
     {
-        return $this->options ??= self::combine($this->values, $this->labels());
+        $locale = $this->locale($locale);
+
+        return $this->options[$locale] ??= self::combine(
+            $this->values,
+            $this->labels[$locale] ??= $this->translate($locale),
+        );
     }
 
     /**
-     * Returns the value and display pairs of the default labels, built once.
+     * Returns the value and display pairs of the default labels in the given or current locale.
      *
      * @return list<array{value: int|string, display: string}>
      */
-    public function selections(): array
+    public function selections(?string $locale = null): array
     {
-        return $this->selections ??= self::pairs($this->options());
+        return $this->selections[$this->locale($locale)] ??= self::pairs($this->options($locale));
     }
 
     /**
@@ -240,21 +261,114 @@ final class EnumIndex
     }
 
     /**
-     * Builds a headline label for every case name, once.
+     * Returns the locale the labels are cached under, an empty string outside a Laravel app.
+     *
+     * A new translator instance (a fresh app in tests, another Octane worker state) drops
+     * the caches built with the old one.
+     */
+    private function locale(?string $locale): string
+    {
+        $translator = Translator::current();
+
+        if ($translator !== $this->translator) {
+            $this->translator = $translator;
+            $this->labels = $this->options = $this->selections = [];
+        }
+
+        return $translator === null ? '' : ($locale ?? $translator->getLocale());
+    }
+
+    /**
+     * Builds the labels of every case for one locale.
      *
      * @return array<string, string>
      */
-    private function labels(): array
+    private function translate(string $locale): array
     {
-        if ($this->labels === null) {
-            $this->labels = [];
+        $labels = $this->sourceLabels();
+
+        if ($this->translator === null) {
+            return $labels;
+        }
+
+        return $this->quietly(function () use ($labels, $locale): array {
+            foreach ($labels as $name => $label) {
+                $key = "enums.{$this->enum}.{$name}";
+
+                // The current locale's files win over the fallback locale's enums.php entry.
+                $labels[$name] = $this->line($key, $locale, false)
+                    ?? $this->line($label, $locale, false)
+                    ?? $this->line($key, $locale, true)
+                    ?? $label;
+            }
+
+            return $labels;
+        });
+    }
+
+    /**
+     * Runs label lookups with the app's missing translation handler switched off.
+     *
+     * A case without a translation is normal here, not a missing key. Laravel 10 and early 11
+     * fire the handler even inside has(), so this flips the flag that newer has() flips itself.
+     *
+     * @param  callable(): array<string, string>  $lookups
+     * @return array<string, string>
+     */
+    private function quietly(callable $lookups): array
+    {
+        if (! $this->translator instanceof LaravelTranslator
+            || ! property_exists($this->translator, 'handleMissingTranslationKeys')) {
+            return $lookups();
+        }
+
+        $flag = new ReflectionProperty($this->translator, 'handleMissingTranslationKeys');
+        $handles = $flag->getValue($this->translator);
+        $flag->setValue($this->translator, false);
+
+        try {
+            return $lookups();
+        } finally {
+            $flag->setValue($this->translator, $handles);
+        }
+    }
+
+    /**
+     * Returns the translation of a key, or null when there is none.
+     */
+    private function line(string $key, string $locale, bool $fallback): ?string
+    {
+        if ($this->translator instanceof LaravelTranslator) {
+            if (! $this->translator->has($key, $locale, $fallback)) {
+                return null;
+            }
+
+            $line = $this->translator->get($key, [], $locale, $fallback);
+        } else {
+            $line = $this->translator?->get($key, [], $locale);
+        }
+
+        return is_string($line) && $line !== $key ? $line : null;
+    }
+
+    /**
+     * Reads #[Label] once per enum, falling back to a headline of the case name.
+     *
+     * @return array<string, string>
+     */
+    private function sourceLabels(): array
+    {
+        if ($this->sourceLabels === null) {
+            $this->sourceLabels = [];
 
             foreach ($this->names as $name) {
-                $this->labels[$name] = self::headline($name);
+                $attribute = (new ReflectionEnumUnitCase($this->enum, $name))->getAttributes(Label::class)[0] ?? null;
+
+                $this->sourceLabels[$name] = $attribute?->newInstance()->text ?? self::headline($name);
             }
         }
 
-        return $this->labels;
+        return $this->sourceLabels;
     }
 
     /**

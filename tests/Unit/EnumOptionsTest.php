@@ -7,6 +7,7 @@ use Lazerg\LaravelEnumPro\Support\EnumIndex;
 use Tests\Fixtures\CustomOptionsEnum;
 use Tests\Fixtures\DifficultyEnum;
 use Tests\Fixtures\EmptyEnum;
+use Tests\Fixtures\LabeledEnum;
 use Tests\Fixtures\PriorityEnum;
 use Tests\Fixtures\SizeEnum;
 use Tests\Fixtures\StatusEnum;
@@ -98,6 +99,12 @@ it('can get all enum selections as array with value and display keys', function 
         ['value' => 5, 'display' => 'Very Strong'],
     ])
         ->and(SizeEnum::selectionsToArray()[0])->toBe(['value' => 'SMALL', 'display' => 'Small']);
+});
+
+it('can take a label from the #[Label] attribute of a case', function () {
+    expect(LabeledEnum::UNKNOWN->label())->toBe('Hard to say')
+        ->and(LabeledEnum::KNOWN->label())->toBe('Known')
+        ->and(LabeledEnum::optionsToArray())->toBe([0 => 'Hard to say', 1 => 'Known']);
 });
 
 it('can follow an optionsToArray() the enum redefines in every method built on it', function () {
