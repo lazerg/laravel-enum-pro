@@ -6,6 +6,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [14.0.0] - 2026-12-25
+
 See [UPGRADING.md](UPGRADING.md) for the behaviour changes.
 
 ### Added
@@ -32,6 +34,7 @@ See [UPGRADING.md](UPGRADING.md) for the behaviour changes.
 
 ### Changed
 
+- Versions follow Semantic Versioning on their own, no longer Laravel's major version.
 - Each enum's names, values, lookup maps and labels are built once per process. Existing methods
   are up to 98% faster, and lookups no longer slow down as enums grow.
 - Options and selections use `label()`, so an enum's own `label()` changes them.
@@ -152,7 +155,8 @@ See [UPGRADING.md](UPGRADING.md) for the behaviour changes.
 
 - First release.
 
-[Unreleased]: https://github.com/lazerg/laravel-enum-pro/compare/v13.0.0...HEAD
+[Unreleased]: https://github.com/lazerg/laravel-enum-pro/compare/v14.0.0...HEAD
+[14.0.0]: https://github.com/lazerg/laravel-enum-pro/compare/v13.0.0...v14.0.0
 [13.0.0]: https://github.com/lazerg/laravel-enum-pro/compare/v0.7.0...v13.0.0
 [0.7.0]: https://github.com/lazerg/laravel-enum-pro/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/lazerg/laravel-enum-pro/compare/v0.5.2...v0.6.0

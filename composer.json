@@ -51,6 +51,9 @@
             "providers": [
                 "Lazerg\\LaravelEnumPro\\EnumProServiceProvider"
             ]
+        },
+        "branch-alias": {
+            "dev-main": "14.x-dev"
         }
     },
     "config": {

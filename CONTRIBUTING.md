@@ -67,3 +67,15 @@ You are responsible for every line you submit, so review the diff and run the ch
 - One topic per pull request, with a clear title and the issue it closes.
 - Fill in the template checklist.
 - Keep commits focused. The maintainer squashes or rebases when merging.
+
+## Releasing
+
+Maintainers release from `main` after merging.
+
+1. Pick the version by [Semantic Versioning](https://semver.org): a patch for fixes, a minor for
+   new helpers or a new PHP or Laravel version, a major for anything that needs UPGRADING.md.
+2. Rename `Unreleased` in CHANGELOG.md to the version and date, and add its compare link.
+3. On a new major, update `extra.branch-alias` in composer.json and the versioning table in the
+   README.
+4. Tag `vX.Y.Z` on `main` and publish a GitHub release with generated notes. Packagist picks up
+   the tag on its own.

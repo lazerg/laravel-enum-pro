@@ -28,6 +28,7 @@ built once per enum, so the helpers stay fast inside loops.
 - [Exceptions](#exceptions)
 - [Performance](#performance)
 - [AI agents](#ai-agents)
+- [Versioning](#versioning)
 - [Contributing](#contributing)
 
 ## Requirements
@@ -350,6 +351,19 @@ design decision.
 - **In this repository.** [AGENTS.md](AGENTS.md) holds the project rules for any coding agent,
   `.claude/skills/` has ready workflows (new helper, bug fix, benchmark, new Laravel version),
   and maintainers can mention `@claude` in issues and pull requests.
+
+## Versioning
+
+The package follows [Semantic Versioning](https://semver.org). Bug fixes ship as patch releases,
+new helpers and support for a new PHP or Laravel version as minor releases, and only breaking
+changes raise the major version, with notes in [UPGRADING.md](UPGRADING.md). The major version
+no longer follows Laravel's, 13.0.0 was the last release numbered that way.
+
+| Package | PHP | Laravel | Gets fixes |
+|---|---|---|---|
+| 14.x | 8.1 to 8.6 | 9 to 13 | Yes |
+| 13.0 | 8.1 to 8.5 | 9 to 13 | No, upgrade to 14.x |
+| 0.6 | 8.1 and newer | 6 to 12 | No, the last release for Laravel 6 to 8 |
 
 ## Contributing
 

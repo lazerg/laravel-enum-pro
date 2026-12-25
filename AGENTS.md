@@ -65,6 +65,8 @@ Fixtures: `DifficultyEnum` (int, SCREAMING_SNAKE names), `StatusEnum` (string, P
   9.21, so commands use `$this->info()`, `$this->warn()` and `$this->error()`.
 - Every public method keeps its name, signature and return value. A breaking change needs an
   entry in [UPGRADING.md](UPGRADING.md) and a major release.
+- Versions follow Semantic Versioning, not Laravel's major version. The release steps are in
+  [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
 
 ## Adding a public method
 
